@@ -53,6 +53,8 @@ button:active:not(:disabled){opacity:.55}
 .pane>*+*,.sub>*+*{margin-top:14px}
 .sub{display:none}.sub.on{display:block}
 .cam .top,.cam .panel{display:none}
+.cam .nav,.cam .tabs{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surf)}
+.cam::before{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--surf)}
 #camv{touch-action:none;display:none;position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 44px);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:#000;z-index:6;flex-direction:column;justify-content:flex-end;color:#fff}
 .cam #camv{display:flex}
 #cc{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -453,11 +455,12 @@ if(!fr&&clens.tele)it.push({l:'Tele',dev:clens.tele,z:1,on:cdev===clens.tele});
 if(it.length<2){bar.replaceChildren();return}
 bar.replaceChildren.apply(bar,it.map(function(x){var b=document.createElement('button');b.type='button';b.textContent=x.l;b.className=x.on?'on':'';b.onclick=function(){camPick(x)};return b}))}
 async function camPick(x){var cur=cdev||cmain;if(x.dev&&x.dev!==cur&&!(x.dev===cmain&&!cdev)){cdev=x.dev===cmain?'':x.dev;czreq=x.z;camStart();return}if(!czc)return;await camZ(x.z);camBar()}
-function camLoop(t){ct=requestAnimationFrame(camLoop);if(!cvid.videoWidth||t-(camLoop.l||0)<50)return;camLoop.l=t;
-var vw=cvid.videoWidth,vh=cvid.videoHeight,k=(cmode==='v'?640:420)/Math.max(vw,vh),w=Math.round(vw*k),h=Math.round(vh*k);
+function ovL(x,W,H){var P=PRE[pre][1],k=K/100;if(!k)return;if(P.leak)leak(x,W,H,k);if(stampOn&&P.stamp)stamp(x,W,H)}
+function camLoop(t){ct=requestAnimationFrame(camLoop);if(!cvid.videoWidth||t-(camLoop.l||0)<(camLoop.i||33))return;camLoop.l=t;var t0=performance.now();
+var vw=cvid.videoWidth,vh=cvid.videoHeight,k=360/Math.max(vw,vh),w=Math.round(vw*k),h=Math.round(vh*k);
 if(ccv.width!==w||ccv.height!==h){ccv.width=cwk.width=w;ccv.height=cwk.height=h}
 var x=cwk.getContext('2d',{willReadFrequently:true});x.save();if(cmir){x.translate(w,0);x.scale(-1,1)}x.drawImage(cvid,0,0,w,h);x.restore();
-cctx.putImageData(proc(x.getImageData(0,0,w,h),total(),M.auto/100,{lo:0,hi:255}),0,0);ov(cctx,w,h)}
+var T=total();T.sharp=0;cctx.putImageData(proc(x.getImageData(0,0,w,h),T,M.auto/100,{lo:0,hi:255}),0,0);ovL(cctx,w,h);camLoop.i=Math.min(100,Math.max(33,(performance.now()-t0)*1.6))}
 function camPd(){var a=Object.keys(cpt).map(function(k){return cpt[k]});return Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}
 var cv2=$('#camv');
 cv2.addEventListener('pointerdown',function(e){if(e.target.closest('button')||!cs)return;cpt[e.pointerId]=[e.clientX,e.clientY];if(Object.keys(cpt).length===2){cpd=camPd()||1;cpz=cz}});
